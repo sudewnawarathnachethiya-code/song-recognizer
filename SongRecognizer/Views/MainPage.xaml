@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SongRecognizer.Views.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:SongRecognizer.ViewModels">
+
+    <Grid x:Name="SongsRoot" Padding="20,8,20,20" RowSpacing="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button
+                Grid.Column="0"
+                Style="{ThemeResource AccentButtonStyle}"
+                HorizontalAlignment="Stretch"
+                Height="44"
+                CornerRadius="8"
+                Command="{x:Bind ViewModel.StartListeningCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE720;" FontSize="16" />
+                    <TextBlock Text="Listen" FontWeight="SemiBold" />
+                </StackPanel>
+            </Button>
+
+            <DropDownButton Grid.Column="1" Height="44" ToolTipService.ToolTip="Audio Source">
+                <FontIcon Glyph="{x:Bind ViewModel.AudioSourceGlyph, Mode=OneWay}" FontSize="16" />
+                <DropDownButton.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                        <RadioMenuFlyoutItem
+                            Text="Desktop Audio"
+                            GroupName="AudioSource"
+                            IsChecked="{x:Bind ViewModel.IsDesktopAudioSelected, Mode=TwoWay}" />
+                        <RadioMenuFlyoutItem
+                            Text="Microphone"
+                            GroupName="AudioSource"
+                            IsChecked="{x:Bind ViewModel.IsMicrophoneSelected, Mode=TwoWay}" />
+                    </MenuFlyout>
+                </DropDownButton.Flyout>
+            </DropDownButton>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Spacing="8">
+            <InfoBar
+                IsOpen="{x:Bind ViewModel.HasOfflineQueue, Mode=OneWay}"
+                IsClosable="False"
+                Severity="Informational"
+                Title="Offline Queue"
+                Message="You have recordings waiting to be recognized.">
+                <InfoBar.ActionButton>
+                    <Button Content="Retry Now" Command="{x:Bind ViewModel.ProcessOfflineQueueCommand}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <InfoBar
+                IsOpen="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource StringNotEmptyToBoolConverter}}"
+                Severity="{x:Bind GetInfoBarSeverity(ViewModel.IsStatusError), Mode=OneWay}"
+                Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Spacing="2" Margin="0,4,0,0">
+            <TextBlock Text="Recently recognized" Style="{ThemeResource SubtitleTextBlockStyle}" />
+            <TextBlock
+                Text="Your 6 most recent songs"
+                Style="{ThemeResource CaptionTextBlockStyle}"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+
+        <Grid Grid.Row="3">
+            <ListView
+                ItemsSource="{x:Bind ViewModel.RecentSongs}"
+                SelectionMode="None"
+                IsItemClickEnabled="True"
+                ItemClick="SongsListView_ItemClick">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0,4" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SongItemViewModel">
+                        <Grid
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12"
+                            ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="52" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Width="52" Height="52" CornerRadius="6" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                <Grid>
+                                    <FontIcon Glyph="&#xE8D6;" FontSize="20" Opacity="0.5" />
+                                    <Image Source="{x:Bind AlbumArtUrl}" Stretch="UniformToFill" />
+                                </Grid>
+                            </Border>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock
+                                    Text="{x:Bind Title}"
+                                    Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                    TextTrimming="CharacterEllipsis"
+                                    MaxLines="1" />
+                                <TextBlock
+                                    Text="{x:Bind Subtitle}"
+                                    Style="{ThemeResource CaptionTextBlockStyle}"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    TextTrimming="CharacterEllipsis"
+                                    MaxLines="1" />
+                            </StackPanel>
+
+                            <Button
+                                Grid.Column="2"
+                                VerticalAlignment="Center"
+                                Visibility="{x:Bind HasPreview, Converter={StaticResource BoolToVisibilityConverter}}"
+                                Click="PreviewButton_Click"
+                                Tag="{x:Bind}"
+                                ToolTipService.ToolTip="Preview Song">
+                                <FontIcon Glyph="{x:Bind PlayGlyph, Mode=OneWay}" FontSize="14" />
+                            </Button>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <StackPanel
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center"
+                Spacing="10"
+                Visibility="{x:Bind ViewModel.IsRecentSongsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <FontIcon Glyph="&#xE8D6;" FontSize="48" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock
+                    Text="Start Identifying Music"
+                    Style="{ThemeResource SubtitleTextBlockStyle}"
+                    HorizontalAlignment="Center" />
+                <TextBlock
+                    Text="Click Listen and your six most recent matches will appear here."
+                    Style="{ThemeResource BodyTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    TextAlignment="Center"
+                    MaxWidth="300"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
+
+        <Grid
+            Grid.Row="0"
+            Grid.RowSpan="4"
+            Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+            Opacity="0.96"
+            Visibility="{x:Bind ViewModel.IsRecognizerOverlayVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="20">
+                <StackPanel
+                    x:Name="WaveformBars"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Height="72"
+                    Spacing="7"
+                    AutomationProperties.Name="Audio recognition waveform">
+                    <Border Width="5" Height="16" CornerRadius="2.5" Background="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Border Width="5" Height="25" CornerRadius="2.5" Background="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Border Width="5" Height="36" CornerRadius="2.5" Background="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Border Width="5" Height="48" CornerRadius="2.5" Background="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Border Width="5" Height="58" CornerRadius="2.5" Background="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Border Width="5" Height="44" CornerRadius="2.5" Background="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Border Width="5" Height="54" CornerRadius="2.5" Background="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Border Width="5" Height="37" CornerRadius="2.5" Background="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Border Width="5" Height="50" CornerRadius="2.5" Background="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Border Width="5" Height="32" CornerRadius="2.5" Background="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Border Width="5" Height="22" CornerRadius="2.5" Background="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Border Width="5" Height="14" CornerRadius="2.5" Background="{ThemeResource AccentFillColorDefaultBrush}" />
+                </StackPanel>
+                <TextBlock
+                    Text="{x:Bind ViewModel.RecognizerStatusText, Mode=OneWay}"
+                    Style="{ThemeResource SubtitleTextBlockStyle}"
+                    HorizontalAlignment="Center" />
+                <ProgressBar
+                    Width="220"
+                    Minimum="0"
+                    Maximum="1"
+                    Value="{x:Bind ViewModel.AudioLevel, Mode=OneWay}"
+                    Visibility="{x:Bind ViewModel.IsListening, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                <Button
+                    Content="Cancel"
+                    HorizontalAlignment="Center"
+                    MinWidth="120"
+                    Command="{x:Bind ViewModel.CancelListeningCommand}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Page>

@@ -1,0 +1,54 @@
+<Window
+    x:Class="MousaiCpp.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Mousai">
+    <Grid x:Name="Root" Padding="28,8,28,24" RowSpacing="18">
+        <Grid.Background><SolidColorBrush Color="#101014" /></Grid.Background>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Grid Grid.Row="0" ColumnSpacing="14" VerticalAlignment="Center">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <Border Width="38" Height="38" CornerRadius="12" Background="#542536"><FontIcon Glyph="&#xE8D6;" Foreground="#F0809D" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                <StackPanel Spacing="1"><TextBlock Text="Mousai" FontSize="21" FontWeight="SemiBold"/><TextBlock Text="MUSIC RECOGNITION" FontSize="10" CharacterSpacing="150" Foreground="#A29DA5"/></StackPanel>
+            </StackPanel>
+            <Button x:Name="HistoryButton" Grid.Column="1" Content="History" IsEnabled="False" />
+            <Button x:Name="SettingsButton" Grid.Column="2" Width="40" Height="40" ToolTipService.ToolTip="Settings"><FontIcon Glyph="&#xE713;"/></Button>
+        </Grid>
+        <StackPanel Grid.Row="1" Spacing="4" Margin="2,12,0,0">
+            <TextBlock Text="Discover what’s playing" FontSize="28" FontWeight="SemiBold"/>
+            <TextBlock Text="Identify a song from your microphone in seconds." Foreground="#AAA5AE" FontSize="14"/>
+        </StackPanel>
+        <Border Grid.Row="2" Background="#19181E" BorderBrush="#302D35" BorderThickness="1" CornerRadius="18" Padding="22">
+            <Grid ColumnSpacing="20">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Spacing="6">
+                    <TextBlock Text="Ready when you are" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="StatusText" Text="Tap Listen and let Mousai hear the music." Foreground="#AAA5AE" TextWrapping="Wrap"/>
+                </StackPanel>
+                <Button x:Name="ListenButton" Grid.Column="1" Width="136" Height="50" CornerRadius="25" Background="#D45B78" Foreground="White">
+                    <StackPanel Orientation="Horizontal" Spacing="9"><FontIcon Glyph="&#xE720;"/><TextBlock Text="Listen" FontWeight="SemiBold"/></StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+        <Grid Grid.Row="3" RowSpacing="14">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid Grid.Row="0" ColumnSpacing="12">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock Text="Your discoveries" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBox x:Name="SearchBox" Grid.Column="1" Width="230" PlaceholderText="Search songs or artists"/>
+            </Grid>
+            <Grid Grid.Row="1">
+                <ListView x:Name="SongList" Background="Transparent" SelectionMode="None" IsItemClickEnabled="True" ItemClick="SongList_ItemClick">
+                    <ListView.ItemContainerStyle><Style TargetType="ListViewItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0,4"/></Style></ListView.ItemContainerStyle>
+                </ListView>
+                <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="11">
+                    <Border Width="74" Height="74" CornerRadius="37" Background="#211E25" HorizontalAlignment="Center"><FontIcon Glyph="&#xE8D6;" FontSize="29" Foreground="#D45B78" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                    <TextBlock Text="Your song history starts here" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Recognized songs will show up here, ready to revisit." Foreground="#AAA5AE" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="330"/>
+                </StackPanel>
+            </Grid>
+        </Grid>
+        <ProgressRing x:Name="BusyRing" Grid.Row="4" Width="24" Height="24" IsActive="False" Visibility="Collapsed" HorizontalAlignment="Center"/>
+    </Grid>
+</Window>

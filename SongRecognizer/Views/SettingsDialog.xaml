@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="SongRecognizer.Views.SettingsDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Settings"
+    PrimaryButtonText="Save"
+    CloseButtonText="Cancel"
+    DefaultButton="Primary"
+    PrimaryButtonClick="ContentDialog_PrimaryButtonClick">
+
+    <StackPanel Spacing="16" MinWidth="340">
+        <StackPanel Spacing="6">
+            <TextBlock Text="AudD API Token" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+            <PasswordBox x:Name="TokenBox" PlaceholderText="Enter your AudD API token" />
+            <TextBlock
+                Text="Leave blank to use AudD's public test token (10 requests per day)."
+                Style="{ThemeResource CaptionTextBlockStyle}"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                TextWrapping="Wrap" />
+            <HyperlinkButton
+                Content="Get a token at dashboard.audd.io"
+                NavigateUri="https://dashboard.audd.io/"
+                Padding="0" />
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+            <TextBlock Text="Default Audio Source" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+            <ComboBox x:Name="AudioSourceCombo" HorizontalAlignment="Stretch">
+                <ComboBoxItem Content="Desktop Audio (WASAPI Loopback)" Tag="DesktopAudio" />
+                <ComboBoxItem Content="Microphone" Tag="Microphone" />
+            </ComboBox>
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+            <TextBlock Text="History" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+            <Button
+                x:Name="ClearHistoryButton"
+                Content="Clear Song History"
+                Click="ClearHistoryButton_Click" />
+        </StackPanel>
+    </StackPanel>
+</ContentDialog>
