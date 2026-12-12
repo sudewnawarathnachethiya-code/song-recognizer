@@ -14,4 +14,4 @@ The C# WinUI 3 app includes microphone and desktop loopback capture, AudD recogn
 
 ## License
 
-The original Mousai project is GPL-3.0-or-later. See `COPYING` for the license text.
+The original Mousai project is GPL-3.0-or-later. See `LICENSE.txt` for the license text.
